@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="420" viewBox="0 0 960 420" role="img"
+     aria-labelledby="title desc">
+  <title id="title">doc-table-rag-engine architecture</title>
+  <desc id="desc">Documents are parsed into typed records with source spans, packed into
+  table-preserving chunks, scored by BM25 and TF-IDF, fused with reciprocal rank fusion,
+  and answered only when a score clears the abstention threshold.</desc>
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7"
+            orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#111214"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="960" height="420" fill="#F6F6F3"/>
+
+  <!-- stage labels -->
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif" fill="#111214">
+    <text x="40" y="44" font-size="20" font-weight="600">doc-table-rag-engine</text>
+    <text x="40" y="68" font-size="12" fill="#5c5c58">one row is one answer: tables keep their headers and their line numbers</text>
+  </g>
+
+  <!-- inputs -->
+  <g>
+    <rect x="40" y="100" width="150" height="86" rx="8" fill="#ffffff" stroke="#111214" stroke-width="1.5"/>
+    <text x="115" y="130" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif"
+          font-size="13" font-weight="600" fill="#111214">Markdown</text>
+    <text x="115" y="152" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif"
+          font-size="12" fill="#5c5c58">pipes, headings,</text>
+    <text x="115" y="168" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif"
+          font-size="12" fill="#5c5c58">key: value specs</text>
+  </g>
+  <g>
+    <rect x="40" y="200" width="150" height="72" rx="8" fill="#ffffff" stroke="#111214" stroke-width="1.5"/>
+    <text x="115" y="230" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif"
+          font-size="13" font-weight="600" fill="#111214">CSV</text>
+    <text x="115" y="252" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif"
+          font-size="12" fill="#5c5c58">quoted fields, header row</text>
+  </g>
+  <g>
+    <rect x="40" y="286" width="150" height="72" rx="8" fill="#ffffff" stroke="#111214" stroke-width="1.5"/>
+    <text x="115" y="316" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif"
+          font-size="13" font-weight="600" fill="#111214">HTML</text>
+    <text x="115" y="338" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif"
+          font-size="12" fill="#5c5c58">table / tr / th / td</text>
+  </g>
+
+  <!-- extractor -->
+  <g>
+    <rect x="240" y="100" width="170" height="258" rx="8" fill="#ffffff" stroke="#111214" stroke-width="1.5"/>
+    <text x="325" y="132" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif"
+          font-size="13" font-weight="600" fill="#111214">extractor.py</text>
+    <text x="325" y="158" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif"
+          font-size="12" fill="#5c5c58">typed records</text>
+    <rect x="262" y="176" width="126" height="30" rx="5" fill="#F6F6F3" stroke="#111214" stroke-width="1"/>
+    <text x="325" y="196" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif"
+          font-size="11" fill="#111214">table_row</text>
+    <rect x="262" y="214" width="126" height="30" rx="5" fill="#F6F6F3" stroke="#111214" stroke-width="1"/>
+    <text x="325" y="234" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif"
+          font-size="11" fill="#111214">kv</text>
+    <rect x="262" y="252" width="126" height="30" rx="5" fill="#F6F6F3" stroke="#111214" stroke-width="1"/>
+    <text x="325" y="272" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif"
+          font-size="11" fill="#111214">heading</text>
+    <text x="325" y="308" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif"
+          font-size="11" fill="#D94E1F">every record carries</text>
+    <text x="325" y="324" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif"
+          font-size="11" fill="#D94E1F">char span + line range</text>
+  </g>
+
+  <!-- chunker -->
+  <g>
+    <rect x="450" y="100" width="170" height="258" rx="8" fill="#ffffff" stroke="#111214" stroke-width="1.5"/>
+    <text x="535" y="132" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif"
+          font-size="13" font-weight="600" fill="#111214">chunker.py</text>
+    <text x="535" y="158" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif"
+          font-size="12" fill="#5c5c58">packs whole records</text>
+    <rect x="472" y="176" width="126" height="56" rx="5" fill="#F6F6F3" stroke="#D94E1F" stroke-width="1.5"/>
+    <text x="535" y="198" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif"
+          font-size="11" fill="#111214">header repeated</text>
+    <text x="535" y="216" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif"
+          font-size="11" fill="#111214">per chunk</text>
+    <text x="535" y="256" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif"
+          font-size="12" fill="#5c5c58">never splits a row</text>
+    <text x="535" y="278" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif"
+          font-size="12" fill="#5c5c58">span = first..last</text>
+    <text x="535" y="300" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif"
+          font-size="12" fill="#5c5c58">line range kept</text>
+  </g>
+
+  <!-- rankers -->
+  <g>
+    <rect x="660" y="100" width="120" height="112" rx="8" fill="#ffffff" stroke="#111214" stroke-width="1.5"/>
+    <text x="720" y="130" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif"
+          font-size="13" font-weight="600" fill="#111214">BM25</text>
+    <text x="720" y="152" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif"
+          font-size="11" fill="#5c5c58">exact terms,</text>
+    <text x="720" y="168" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif"
+          font-size="11" fill="#5c5c58">idf weights</text>
+    <text x="720" y="196" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif"
+          font-size="11" fill="#5c5c58">k1 = 1.5, b = 0.75</text>
+  </g>
+  <g>
+    <rect x="660" y="230" width="120" height="112" rx="8" fill="#ffffff" stroke="#111214" stroke-width="1.5"/>
+    <text x="720" y="260" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif"
+          font-size="13" font-weight="600" fill="#111214">TF-IDF</text>
+    <text x="720" y="282" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif"
+          font-size="11" fill="#5c5c58">cosine, L2</text>
+    <text x="720" y="298" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif"
+          font-size="11" fill="#5c5c58">normalised</text>
+  </g>
+
+  <!-- fusion + abstention -->
+  <g>
+    <rect x="820" y="100" width="110" height="112" rx="8" fill="#111214"/>
+    <text x="875" y="132" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif"
+          font-size="13" font-weight="600" fill="#F6F6F3">RRF</text>
+    <text x="875" y="156" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif"
+          font-size="11" fill="#F6F6F3">1 / (k + rank)</text>
+    <text x="875" y="176" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif"
+          font-size="11" fill="#F6F6F3">k = 60</text>
+  </g>
+  <g>
+    <rect x="820" y="230" width="110" height="112" rx="8" fill="#D94E1F"/>
+    <text x="875" y="262" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif"
+          font-size="13" font-weight="600" fill="#F6F6F3">abstain</text>
+    <text x="875" y="284" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif"
+          font-size="11" fill="#F6F6F3">below threshold</text>
+    <text x="875" y="300" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif"
+          font-size="11" fill="#F6F6F3">returns nothing</text>
+  </g>
+
+  <!-- arrows -->
+  <g stroke="#111214" stroke-width="1.5" fill="none" marker-end="url(#arrow)">
+    <line x1="190" y1="143" x2="236" y2="143"/>
+    <line x1="190" y1="236" x2="236" y2="236"/>
+    <line x1="190" y1="322" x2="236" y2="322"/>
+    <line x1="410" y1="229" x2="446" y2="229"/>
+    <line x1="620" y1="156" x2="656" y2="156"/>
+    <line x1="620" y1="286" x2="656" y2="286"/>
+    <line x1="780" y1="156" x2="816" y2="156"/>
+    <line x1="780" y1="286" x2="816" y2="286"/>
+    <line x1="875" y1="212" x2="875" y2="226"/>
+    <line x1="875" y1="212" x2="875" y2="226"/>
+  </g>
+
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#5c5c58">
+    <text x="40" y="398">python -m rag_engine.cli --demo &#183; stdlib only &#183; MIT</text>
+    <text x="920" y="398" text-anchor="end">hengwu.online/labs</text>
+  </g>
+</svg>
